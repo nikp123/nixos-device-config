@@ -1,4 +1,4 @@
-T95 Max
+T95Max (Allwinner H616)
 --- 
 
  A cheapo Android TV box ~~(which ships with malware by default)~~ that makes a surprisingly cheap SBC like thing if you put some elbow grease and tokens into it.
@@ -24,7 +24,6 @@ Prerequisites
 ---
 
  - At least a 16GB SD card please. NixOS is big.
-
 
 Install
 ---
@@ -66,6 +65,13 @@ dd if=u-boot-sunxi-with-spl.bin of=/dev/mmcblk0 bs=1024 seek=8
 7. Plug it into your T95 max and enjoy.
 
 NOTE: Change anything about this setup as you desire, this is just a simple setup for people who want to try out NixOS. This is meant to serve as a minimal working example.
+
+
+Firmware files
+---
+
+ - Dumped firmware files from the included Android install
+ - Device tree derived by agent from the device dump and various works done by the Armbian community
 
 
 Maintenance
