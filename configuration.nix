@@ -2,6 +2,7 @@
 
 {
   imports = [
+    ./leds.nix
     ./hardware-configuration.nix
   ];
 
