@@ -1,4 +1,4 @@
-T95Max (Allwinner H616)
+T95 (Allwinner H616)
 --- 
 
  A cheapo Android TV box ~~(which ships with malware by default)~~ that makes a surprisingly cheap SBC like thing if you put some elbow grease and tokens into it.
@@ -54,7 +54,7 @@ mount /dev/mmcblk0p1 /mnt/boot
 
 4. Copy the configuration to ``/mnt/etc/nixos``
 
-5. Run ``nixos-install --flake /mnt/etc/nixos#t95max``
+5. Run ``nixos-install --flake /mnt/etc/nixos#t95``
 
 6. Install the bootloader by flashing the provided ``u-boot-sunxi-with-spl.bin`` as such:
 
@@ -62,7 +62,7 @@ mount /dev/mmcblk0p1 /mnt/boot
 dd if=u-boot-sunxi-with-spl.bin of=/dev/mmcblk0 bs=1024 seek=8
 ```
 
-7. Plug it into your T95 max and enjoy.
+7. Plug it into your T95 and enjoy.
 
 NOTE: Change anything about this setup as you desire, this is just a simple setup for people who want to try out NixOS. This is meant to serve as a minimal working example.
 

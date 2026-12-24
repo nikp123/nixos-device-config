@@ -52,9 +52,4 @@ in
     pname = "fd6551";
     subdir = "fd6551";
   };
-
-  brcmfmac = mkModule {
-    pname = "brcmfmac-t95max";
-    subdir = "brcmfmac/brcmfmac";
-  };
 }

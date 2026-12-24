@@ -17,7 +17,7 @@ current NixOS flake work. It is intended for an agent taking over much later.
   - **Debian reference/development SD** — working reference setup; do not
     modify unless the user explicitly asks.
   - **NixOS test SD** — the current goal; the flake lives in
-    `/home/nikp123/t95max-nixos`.
+    `/home/nikp123/t95-nixos`.
 - Android eMMC must never be probed or touched from Linux. `mmc2` is disabled
   in the DT. Only touch the root SD card (`/dev/mmcblk0*` when it is the root
   device); device numbering can vary.
@@ -39,7 +39,7 @@ current NixOS flake work. It is intended for an agent taking over much later.
 - Board root login on the NixOS test system: `root` / `password`
   (`users.users.root.initialPassword = "password"`).
 - Host working dir: `/home/nikp123`; flake dir:
-  `/home/nikp123/t95max-nixos`.
+  `/home/nikp123/t95-nixos`.
 
 ---
 
@@ -101,9 +101,9 @@ available.
 - Boot flow: U-Boot 2026.01-rc5 reads `/boot/extlinux/extlinux.conf`.
   Working cmdline:
   `root=LABEL=ROOT rw earlycon console=ttyS0,115200 clk_ignore_unused`.
-- Working DTB on Debian: `/boot/sun50i-h616-t95max-axp313.dtb`, built from
-  `/tmp/opencode/h616-build/sun50i-h616-t95max-axp313.dts` (compiled final:
-  `/tmp/opencode/h616-build/sun50i-h616-t95max-axp313-ac300.dtb`).
+- Working DTB on Debian: `/boot/sun50i-h616-t95-axp313.dtb`, built from
+  `/tmp/opencode/h616-build/sun50i-h616-t95-axp313.dts` (compiled final:
+  `/tmp/opencode/h616-build/sun50i-h616-t95-axp313-ac300.dtb`).
 - Out-of-tree modules on Debian 7.4:
   - `/lib/modules/7.4-arm64/extra/h616_pwmclk.ko.xz`
   - `/lib/modules/7.4-arm64/extra/xpowers-acx00.ko.xz` (Debian lacked
@@ -161,13 +161,13 @@ available.
 ## 5. Device-tree facts
 
 Canonical board DTS in the NixOS flake:
-`/home/nikp123/t95max-nixos/dts/sun50i-h616-t95max-axp313.dts`.
+`/home/nikp123/t95-nixos/dts/sun50i-h616-t95-axp313.dts`.
 
 The flake also vendors `sun50i-h616.dtsi` from the **7.4-rc7 kernel source**
 (next to the board DTS) so the DTB is compiled from source against the kernel's
 own dtsi and `dt-bindings` headers, rather than shipping a binary DTB. The DTS
 also still matches the older working copy at
-`/tmp/opencode/h616-build/sun50i-h616-t95max-axp313.dts`, which was built
+`/tmp/opencode/h616-build/sun50i-h616-t95-axp313.dts`, which was built
 against the U-Boot tree's dtsi.
 
 Key DT contents that must be preserved:
@@ -233,7 +233,7 @@ Key DT contents that must be preserved:
 
 ## 6. NixOS flake — current layout and behavior
 
-Directory: `/home/nikp123/t95max-nixos`
+Directory: `/home/nikp123/t95-nixos`
 
 ```
 flake.nix
@@ -241,7 +241,7 @@ flake.lock                  # nixpkgs nixos-unstable pinned to rev 23bf3288d87f.
 configuration.nix
 hardware-configuration.nix
 dts/
-  sun50i-h616-t95max-axp313.dts
+  sun50i-h616-t95-axp313.dts
   sun50i-h616.dtsi          # vendored from kernel 7.4-rc7
 firmware/brcm/
   brcmfmac43342-sdio.bin
@@ -256,7 +256,7 @@ modules/
 
 ### Flake / kernel
 
-- `flake.nix` defines `nixosConfigurations.t95max` with
+- `flake.nix` defines `nixosConfigurations.t95` with
   `system = "aarch64-linux"`, nixpkgs `github:NixOS/nixpkgs/nixos-unstable`.
 - `hardware-configuration.nix` sets
   `boot.kernelPackages = pkgs.linuxPackages_testing;` — at the pinned rev this
@@ -283,16 +283,16 @@ modules/
 
 ```nix
 compiledDtb = pkgs.deviceTree.compileDTS {
-  name = "sun50i-h616-t95max-axp313.dtb";
-  dtsFile = ./dts/sun50i-h616-t95max-axp313.dts;
+  name = "sun50i-h616-t95-axp313.dtb";
+  dtsFile = ./dts/sun50i-h616-t95-axp313.dts;
   includePaths = [
     ./dts
     "${kernel.dev}/lib/modules/${kernel.modDirVersion}/source/include"
   ];
 };
-customDtbs = pkgs.runCommand "t95max-dtbs" { } ''
+customDtbs = pkgs.runCommand "t95-dtbs" { } ''
   mkdir -p $out
-  cp ${compiledDtb} $out/sun50i-h616-t95max-axp313.dtb
+  cp ${compiledDtb} $out/sun50i-h616-t95-axp313.dtb
 '';
 ```
 
@@ -301,7 +301,7 @@ Then:
 ```nix
 hardware.deviceTree.enable = true;
 hardware.deviceTree.dtbSource = customDtbs;
-hardware.deviceTree.name = "sun50i-h616-t95max-axp313.dtb";
+hardware.deviceTree.name = "sun50i-h616-t95-axp313.dtb";
 ```
 
 - The board DTS includes `"sun50i-h616.dtsi"`; the vendored copy sits in
@@ -351,8 +351,8 @@ Key settings:
   `axp20x_regulator`, `fixed`, `nvmem_sunxi_sid`, `sunxi_wdt`.
 - `boot.kernelModules` in order:
   `h616_pwmclk`, `xpowers_acx00`, `fd6551`, `brcmfmac`.
-- `boot.extraModulePackages = [ t95maxModules.pwmclk t95maxModules.fd6551
-  t95maxModules.brcmfmac ];`
+- `boot.extraModulePackages = [ t95Modules.pwmclk t95Modules.fd6551
+  t95Modules.brcmfmac ];`
 - `hardware.firmware` installs the two BCM43342 files from
   `firmware/brcm/`. NixOS compresses firmware with zstd; on board they appear
   under `/run/current-system/firmware/brcm/brcmfmac43342-sdio.{bin,txt}.zst`,
@@ -379,7 +379,7 @@ Key settings:
 - `boot.loader.grub.enable = false;`
 - `boot.loader.generic-extlinux-compatible.enable = true;`
   (`configurationLimit = 5`, `boot.loader.timeout = 3`).
-- `networking.hostName = "t95max";`
+- `networking.hostName = "t95";`
 - `networking.networkmanager.enable = true;`
 - `services.chrony.enable = true;`
 - `systemd.services."serial-getty@ttyS0".enable = true;`
@@ -402,8 +402,8 @@ Working cycle is roughly:
 
 ```sh
 # from the host or wherever the user's aarch64 Nix build runs
-cd /home/nikp123/t95max-nixos
-nixos-rebuild switch --flake .#t95max --target-host root@192.168.0.121
+cd /home/nikp123/t95-nixos
+nixos-rebuild switch --flake .#t95 --target-host root@192.168.0.121
 ```
 
 - The user noted their Nix is running/building as **aarch64**; avoid
@@ -503,8 +503,8 @@ nixos-rebuild switch --flake .#t95max --target-host root@192.168.0.121
    - update `dts/sun50i-h616.dtsi` from the new kernel source,
    - recheck `CONFIG_XPOWERS_ACX00_PHY`, `CONFIG_PHY_PACKAGE`,
      `CONFIG_DWMAC_SUN8I`, `CONFIG_STMMAC_ETH`,
-   - check whether mainline `brcmfmac` has gained 43342 support (if so the
-     out-of-tree brcmfmac patch may be dropped),
+   - check whether mainline `brcmfmac` has gained 43342 support (handled as of
+     2026-12-24 via the tvbox SBC patched kernel; see section 10),
    - check whether mainline H616 PWM support/`emac-25m` clock makes
      `h616_pwmclk` unnecessary (do not mix both approaches).
 5. Do not modify the Debian reference SD unless requested; keep it as the
@@ -522,5 +522,141 @@ nixos-rebuild switch --flake .#t95max --target-host root@192.168.0.121
   NixOS, and Android.
 - When killing serial capture/screen, avoid `pkill -f` patterns that also
   match your own shell command line; kill specific PIDs.
-- Keep generated NixOS artifacts in `/home/nikp123/t95max-nixos`; write to the
+- Keep generated NixOS artifacts in `/home/nikp123/t95-nixos`; write to the
   NixOS SD only after the user coordinates a swap.
+- Current working repo in this conversation is `/home/nikp123/nixos-device-config`
+  (the older `/home/nikp123/t95-nixos` path above is historical).
+
+---
+
+## 10. USB CDC-NCM gadget optimization / tvbox SBC kernel (2026-12-23/24)
+
+> **FINAL UPDATE (2026-12-24):** the Sunxi MUSB DMA glue patch was dropped
+> after testing. It was made functional (extcon notifier deferral fix +
+> single-buffered RX `AUTOCLEAR` fix), and the USB gadget enumerated and
+> passed traffic, but it did not beat PIO TX throughput (~115–140 Mbps vs
+> ~110 Mbps PIO) and made RX slower (~54 Mbps vs ~84 Mbps PIO). The H616
+> MUSB OTG device path appears to have a practical ~120–160 Mbps ceiling.
+> `nikpkgs` commit `f0f0acf` removes `sunxi-musb-dma.patch` and keeps only
+> `bcm43342.patch`; `flake.lock` points at `f0f0acf`; DMA-related `dmas` in
+> `dts/sun50i-h616.dtsi` and `sun6i-dma` module loading in
+> `hardware-configuration.nix` were removed. Full investigation, fixes,
+> measurements and board cleanup state are in **`ai/HANDOFF-USB-DMA.md`**
+> section 11. The old FIFO patch below remains historical/superseded.
+
+> **SUPERSEDED for USB changes (2026-12-24):** the `musb-sunxi-larger-fifos`
+> patch described below was invalid for H616 (7232 B FIFO table vs 4160 B
+> hardware FIFO) and was removed. It was replaced by
+> `sunxi-musb-dma.patch` (Sunxi MUSB external-DMA glue) in NUR commit
+> `71ae7ea`. That DMA patch was later debugged and then dropped as well (see
+> final update above and `ai/HANDOFF-USB-DMA.md` §11). The performance
+> baseline measurements below are still useful for comparison.
+
+### Baseline and bottleneck
+
+- USB NCM gadget is reachable at `root@192.168.7.1` (`password`); LAN fallback
+  is `root@192.168.0.121`. Host SSH uses `/tmp/opencode/askpass.sh` with
+  `SSH_ASKPASS_REQUIRE=force`.
+- Baseline `iperf3` (single stream; `-P8` same aggregate):
+  - host -> device: ~84 Mbps (10.5 MB/s)
+  - device -> host: ~110 Mbps (13.1 MB/s)
+- Link is USB 2.0 high-speed (`480M`); gadget already had `qmult=32` (max),
+  `max_segment_size=1514`, MTU 1500.
+- During transfer CPU0 was ~58% busy with ~28.5k `musb-hdrc.2.auto` IRQs/s;
+  other cores mostly idle.
+- Root cause: mainline `sunxi-musb` glue is PIO-only;
+  `sunxi_musb_dma_controller_create()` returns `NULL`. linux-sunxi documents a
+  ~10 MiB/s PIO gadget limit, matching measurements.
+- Host NCM interface was originally `enp0s20u2`, but after live gadget
+  re-enumeration it became `enp0s20u2i2` (ACM/NCM interface order swapped).
+
+### MTU / max_segment_size tests
+
+- `usb_f_ncm` supports configfs `max_segment_size` up to 8000, which gives
+  gadget `usb0` MTU 7986 (`mtu = max_segment_size - ETH_HLEN`).
+- Host-side `cdc_ncm` stays at MTU 1500 by default; root command:
+  `sudo ip link set enp0s20u2i2 mtu 7986`.
+- With both sides at MTU 7986: host -> device ~92 Mbps, device -> host
+  ~116-119 Mbps (~8-10% improvement), still PIO-limited.
+- Configfs caveat: `max_segment_size` store returns `-EBUSY` while the NCM
+  function instance exists (`refcnt > 0`). Changing live requires unbinding UDC,
+  removing `configs/c.1/ncm.usb0` symlink, writing attr, re-linking, rebinding.
+  Already-registered `usb0` netdev keeps MTU 1500 until `ip link set usb0 mtu
+  7986` or a fresh boot.
+- **Do not restart/rebind the gadget or reinitialize network without informing
+  the user** — host re-enumeration threw off the host and renamed the interface.
+
+### Kernel patch: musb-sunxi larger FIFOs
+
+- Patch against `drivers/usb/musb/sunxi.c` for Linux 7.4-rc7.
+- H616 falls back to `allwinner,sun8i-h3-musb`, so active table is
+  `sunxi_musb_mode_cfg_4eps`.
+- EP1 bulk FIFOs changed from 512 to 2048 bytes TX/RX:
+  `MUSB_EP_FIFO_SINGLE(1, FIFO_TX, 2048)` /
+  `MUSB_EP_FIFO_SINGLE(1, FIFO_RX, 2048)`.
+- Controller `CONFIGDATA=0xde` advertises auto bulk split/combine; 2 KiB FIFOs
+  should allow up to four 512-byte high-speed packets per interrupt.
+- Fits 8 KiB FIFO RAM (`ram_bits=11`): `64 + 2*2048 + 6*512 = 7232` bytes.
+- Cannot be a separate module with current kernel: `CONFIG_USB_MUSB_SUNXI=y`
+  and `CONFIG_USB_MUSB_HDRC=y`; FIFO table is static const data used at probe.
+
+### Broadcom BCM43342 patch (merged)
+
+- Original patch came from Armbian (`wifi-4003-add-bcm43342-chip`, author Paolo
+  Sabatino) for rockchip64-6.3. Adds chip ID, firmware mapping, header define.
+- Rebased cleanly against Linux 7.4-rc7 (1-line offset in `sdio.c`).
+
+### NUR repo (`~/Projects/git/setup/nur-packages`)
+
+- Pushed commit `e9054a020c39b6642422840585621ac9f8d30ab7` ("Merge SBC patches
+  into a single kernel").
+- Removed old `linux-armbian-brcmfmac-bcm43342-patched` and intermediate
+  `linux-sunxi-musb-larger-fifos-patched`.
+- Added `linux-tvbox-sbc-patched` on `pkgs.linuxPackages_testing` (Linux
+  7.4-rc7) containing both `bcm43342.patch` and
+  `musb-sunxi-larger-fifos.patch`.
+- Exposed `linux-tvbox-sbc-patched`, `-dev`, `-modules` attrs so CI caches all
+  kernel outputs. Cachix: `https://nikpkgs.cachix.org`, public key
+  `nikpkgs.cachix.org-1:d7+McnBrT0bzs/WEcd9DkjnQ3ov8mNQAzveaCCPGcJc=`.
+- Updated NUR `flake.lock` nixpkgs to `23bf3288d87fd6d46b0f2ef6e7050b770839f5d6`
+  to match this repo.
+- Fixed deprecation warnings: `pkgs.system` -> `pkgs.stdenv.hostPlatform.system`;
+  `stdenv.isLinux/isAarch64/isx86_64/isDarwin` ->
+  `stdenv.hostPlatform.*` in `libva-v4l2-request` and `qemu-3dfx`.
+- Kernel drvPath matches between NUR package and this config:
+  `/nix/store/g5mmm3anj9x78pyxky8cndm8yw35k8i1-linux-7.4-rc7.drv`.
+
+### Current repo changes (`~/nixos-device-config`)
+
+- `flake.nix` adds `nikpkgs` input (`github:nikp123/nur-packages`, locked to
+  `e9054a0...`, `inputs.nixpkgs.follows = "nixpkgs"`), passed via `specialArgs`.
+- `hardware-configuration.nix`:
+  - Uses NUR kernel:
+    `patchedKernel = nikpkgs.packages.${system}.linux-tvbox-sbc-patched`,
+    `linuxPackages = pkgs.linuxPackagesFor patchedKernel`, and
+    `boot.kernelPackages = linuxPackages;`.
+  - Out-of-tree modules build against this `linuxPackages`; remaining extra
+    modules are only `h616_pwmclk` and `fd6551`.
+  - Removed local `boot.kernelPatches`/local patch file (patch lives in NUR).
+  - Out-of-tree `brcmfmac` module removed from `extraModulePackages`; `brcmfmac`
+    remains in `boot.kernelModules` and now comes from the patched in-tree
+    kernel modules.
+- `modules/default.nix` removed `brcmfmac` derivation; vendored
+  `modules/brcmfmac/` source tree deleted.
+- `configuration.nix` has the `nikpkgs` Cachix substituter/key.
+- `usb-peripheral.nix` sets `qmult=32` and
+  `max_segment_size=8000`; note current service script only writes
+  `max_segment_size` when creating fresh configfs (existing gadget may need
+  symlink recreation/reboot).
+- Firmware `firmware/brcm/brcmfmac43342-sdio.{bin,txt}` still required.
+
+### Next verification steps
+
+1. Rebuild/switch T95 config; confirm kernel comes from `nikpkgs` cache and
+   patched in-tree `brcmfmac` loads (BCM43342 firmware).
+2. Reboot cleanly so `usb0` gets MTU 7986 from `max_segment_size=8000`.
+3. Set host MTU as root: `sudo ip link set enp0s20u2i2 mtu 7986`.
+4. Re-run `iperf3` both directions; check `/proc/interrupts` musb count and
+   dmesg for musb/FIFO/ACM/NCM errors. Expected meaningful gain if bulk
+   split/combine works with 2 KiB FIFOs.
+

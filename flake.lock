@@ -1,5 +1,26 @@
 {
   "nodes": {
+    "nikpkgs": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "treefmt-nix": "treefmt-nix"
+      },
+      "locked": {
+        "lastModified": 1798127929,
+        "narHash": "sha256-H8HUEQQFGqNU+soATsl1PvM2Wl8gA8O4VNYLaqx5ePA=",
+        "owner": "nikp123",
+        "repo": "nur-packages",
+        "rev": "f0f0acfe763ad863066cfea4a33b88f5f67e7a0e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nikp123",
+        "repo": "nur-packages",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1797460341,
@@ -18,7 +39,29 @@
     },
     "root": {
       "inputs": {
+        "nikpkgs": "nikpkgs",
         "nixpkgs": "nixpkgs"
+      }
+    },
+    "treefmt-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nikpkgs",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1766000401,
+        "narHash": "sha256-+cqN4PJz9y0JQXfAK5J1drd0U05D5fcAGhzhfVrDlsI=",
+        "owner": "numtide",
+        "repo": "treefmt-nix",
+        "rev": "42d96e75aa56a3f70cab7e7dc4a32868db28e8fd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "treefmt-nix",
+        "type": "github"
       }
     }
   },

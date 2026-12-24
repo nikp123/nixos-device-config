@@ -3,26 +3,29 @@
   lib,
   pkgs,
   modulesPath,
+  nikpkgs,
   ...
 }:
 
 let
-  kernel = pkgs.linuxPackages_testing.kernel;
-  t95maxModules = pkgs.linuxPackages_testing.callPackage ./modules { };
+  patchedKernel = nikpkgs.packages.${pkgs.stdenv.hostPlatform.system}.linux-tvbox-sbc-patched;
+  linuxPackages = pkgs.linuxPackagesFor patchedKernel;
+  kernel = linuxPackages.kernel;
+  t95Modules = linuxPackages.callPackage ./modules { };
 
   # Compile the board DTS against the vendored 7.4-rc7 sun50i-h616.dtsi
   # instead of shipping a prebuilt DTB.
   compiledDtb = pkgs.deviceTree.compileDTS {
-    name = "sun50i-h616-t95max-axp313.dtb";
-    dtsFile = ./dts/sun50i-h616-t95max-axp313.dts;
+    name = "sun50i-h616-t95-axp313.dtb";
+    dtsFile = ./dts/sun50i-h616-t95-axp313.dts;
     includePaths = [
       ./dts
       "${kernel.dev}/lib/modules/${kernel.modDirVersion}/source/include"
     ];
   };
-  customDtbs = pkgs.runCommand "t95max-dtbs" { } ''
+  customDtbs = pkgs.runCommand "t95-dtbs" { } ''
     mkdir -p $out
-    cp ${compiledDtb} $out/sun50i-h616-t95max-axp313.dtb
+    cp ${compiledDtb} $out/sun50i-h616-t95-axp313.dtb
   '';
 in
 {
@@ -31,15 +34,16 @@ in
   ];
 
   # Matches the reference Debian install's 7.4 series (the testing branch
-  # tracks the 7.4 release candidates, currently 7.4-rc7).
-  boot.kernelPackages = pkgs.linuxPackages_testing;
+  # tracks the 7.4 release candidates, currently 7.4-rc7). The patched
+  # tvbox/SBC kernel is built and cached by the nur-packages CI.
+  boot.kernelPackages = linuxPackages;
 
   # Board DTS from the working Debian setup, compiled from source:
-  # dts/sun50i-h616-t95max-axp313.dts
+  # dts/sun50i-h616-t95-axp313.dts
   # (WiFi/mmc1, FD6551, AXP313, mmc2 disabled, EMAC1/AC300/PWM5/SID).
   hardware.deviceTree.enable = true;
   hardware.deviceTree.dtbSource = customDtbs;
-  hardware.deviceTree.name = "sun50i-h616-t95max-axp313.dtb";
+  hardware.deviceTree.name = "sun50i-h616-t95-axp313.dtb";
 
   # Root is f2fs on the SD card behind sunxi_mmc; PMIC supplies must be
   # present in the initrd for the card/regulators to probe.
@@ -59,9 +63,8 @@ in
 
   # Out-of-tree modules from the Debian setup, in load order.
   # h616_pwmclk must configure PWM5 before xpowers_acx00 / the AC300 probes.
-  # These currently need to be built against the NixOS kernel and supplied
-  # through boot.extraModulePackages (and the brcmfmac 43342 patch applied
-  # to the kernel) before networking/FD6551 will work on NixOS.
+  # brcmfmac is built from the patched kernel (tvbox/SBC kernel includes the
+  # BCM43342 support), so no out-of-tree brcmfmac module is needed.
   boot.kernelModules = [
     "h616_pwmclk"
     "xpowers_acx00"
@@ -69,9 +72,8 @@ in
     "brcmfmac"
   ];
   boot.extraModulePackages = [
-    t95maxModules.pwmclk
-    t95maxModules.fd6551
-    t95maxModules.brcmfmac
+    t95Modules.pwmclk
+    t95Modules.fd6551
   ];
 
   # WiFi firmware from the reference setup.
@@ -114,7 +116,7 @@ in
       "alloc_mode=reuse"
       "checkpoint_merge"
       "fsync_mode=posix"
-      "compress_algorithm=lz4"
+      "compress_algorithm=zstd"
       "compress_log_size=2"
       "compress_mode=fs"
       "memory=normal"

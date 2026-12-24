@@ -272,7 +272,10 @@
 };
 
 &usbotg {
-	dr_mode = "host";	/* USB A type receptable */
+	dr_mode = "otg";	/* USB A type receptable */
+        /* In spite of this, the default firmware still offers ADB through gadget mode and we're emulating this behaviour here */
+	usb-role-switch;
+        role-switch-default-mode = "host";
 	status = "okay";
 };
 
