@@ -10,7 +10,7 @@ Each device gets it's on branch so look there if you want to find a particular d
 
 Currently supported:
 
-  - T95 Max (H616 based) - 4GB RAM, 10/100mbps Ethernet, some Broadcom Wi-Fi thing
+  - T95 (H616 based) - 4GB RAM, 10/100mbps Ethernet, some Broadcom Wi-Fi thing
 
 
 For details about each device and what hardware is working, go to that branches README.
