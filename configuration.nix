@@ -4,7 +4,6 @@
   imports = [
     ./hardware-configuration.nix
     ./leds.nix
-    ./smb-speed-test.nix # Not relevant to this device but I wanted to test the SMB copying speed
     ./usb-peripheral.nix
   ];
 
