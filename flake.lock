@@ -2,17 +2,15 @@
   "nodes": {
     "nikpkgs": {
       "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ],
+        "nixpkgs": "nixpkgs",
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1798131585,
-        "narHash": "sha256-b3fwfTuYU6UC9m4aBYVNazI1g1I/6drf0VUEFUnq00I=",
+        "lastModified": 1798213239,
+        "narHash": "sha256-RQv+t2voWJyagBSa5kn6aCyjocAMomrWhyDRuTv/VNo=",
         "owner": "nikp123",
         "repo": "nur-packages",
-        "rev": "c9fbc5bbfa5fa2bba2b983b1e47bd4d8c959081c",
+        "rev": "105ae79ffe4276c1a167e3a80184a81a4c60199f",
         "type": "github"
       },
       "original": {
@@ -32,6 +30,22 @@
       },
       "original": {
         "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_2": {
+      "locked": {
+        "lastModified": 1798133650,
+        "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
         "ref": "nixos-unstable",
         "repo": "nixpkgs",
         "type": "github"
@@ -40,7 +54,7 @@
     "root": {
       "inputs": {
         "nikpkgs": "nikpkgs",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs_2"
       }
     },
     "treefmt-nix": {

@@ -13,10 +13,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nikpkgs = {
-      url = "github:nikp123/nur-packages";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    nikpkgs.url = "github:nikp123/nur-packages";
   };
 
   outputs =
