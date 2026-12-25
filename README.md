@@ -15,8 +15,9 @@ Specs
  - 64GB of internal EMMC - purposefully disabled because it crashes the kernel
  - SD card slot - works
  - 2 x USB 2.0 host - works
- - Front LED display - works via custom driver
- - HDMI - does not work
+ - OTG works on USB1 but needs to be manually configured via sysfs and it's limited to 100Mbps. See usb-gadget.nix for the example.
+ - Front LED display - works via custom driver. See leds.nix for examples on use.
+ - HDMI - works thanks to in-progress patches, they're probably landing in 7.5
  - A/V jack - haven't tested
 
 
