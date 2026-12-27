@@ -163,6 +163,13 @@
 
 &gpu {
 	mali-supply = <&reg_dcdc1>;
+	/*
+	 * The H616 PRCM PPU driver cannot bring up the ANA power domain on
+	 * this board (the gate bit stays off), which leaves the GPU power
+	 * domain unusable. Drop it so panfrost can probe and manage the GPU
+	 * via its own clocks/reset/regulator instead.
+	 */
+	/delete-property/ power-domains;
 	status = "okay";
 };
 

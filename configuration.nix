@@ -2,6 +2,7 @@
 
 {
   imports = [
+    ./android.nix
     ./hardware-configuration.nix
     ./leds.nix
     ./usb-peripheral.nix
@@ -38,6 +39,10 @@
     wget
     curl
   ];
+
+  # Expose Mesa (including the Panfrost driver) through /run/opengl-driver so
+  # wlroots/cage can use the GPU renderer instead of falling back to pixman.
+  hardware.graphics.enable = true;
 
   # Test login: root / password
   users.users.root.initialPassword = "password";

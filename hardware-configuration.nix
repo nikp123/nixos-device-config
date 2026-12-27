@@ -58,6 +58,12 @@ in
     "fixed"
     "nvmem_sunxi_sid"
     "sunxi_wdt"
+    
+    # HDMI related
+    "sun8i_drm_hdmi"
+    "dw_hdmi_cec"
+    "dw_hdmi_i2s_audio"
+    "snd_soc_hdmi_codec"
   ];
   boot.initrd.kernelModules = [ ];
 
@@ -90,7 +96,8 @@ in
   boot.kernelParams = [
     "earlycon"
     "console=ttyS0,115200"
-    "clk_ignore_unused"
+    "clk_ignore_unused"    # Fix UART init failing
+    "iomem=relaxed"        # Allow peek/poke
   ];
 
   # Partition layout/labels from the reference Debian SD card:
@@ -135,6 +142,10 @@ in
       "noatime"
     ];
   };
+
+  environment.systemPackages = with pkgs; [
+    busybox
+  ];
 
   swapDevices = [ ];
 
