@@ -1,11 +1,17 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, flakes, ... }:
 
 {
   imports = [
-    ./android.nix
     ./hardware-configuration.nix
     ./leds.nix
     ./usb-peripheral.nix
+
+    # Tweaking nix so it's pleasant to use
+    ./nix
+
+    # Pick one
+    ./sessions/android.nix
+    #./sessions/plasma-bigscreen.nix
   ];
 
   # U-Boot reads extlinux.conf from the FAT /boot partition and uses the
@@ -40,23 +46,18 @@
     curl
   ];
 
-  # Expose Mesa (including the Panfrost driver) through /run/opengl-driver so
-  # wlroots/cage can use the GPU renderer instead of falling back to pixman.
-  hardware.graphics.enable = true;
+  hardware.graphics = {
+    enable = true;
+    extraPackages = [
+      flakes.nikpkgs.packages.${pkgs.stdenv.hostPlatform.system}.libva-v4l2-request
+    ];
+  };
+
+  environment.sessionVariables.LIBVA_DRIVER_NAME = "v4l2_request";
 
   # Test login: root / password
   users.users.root.initialPassword = "password";
 
   # Keep the test closure small.
   documentation.enable = false;
-
-  # Kernel patch packages are built by the nur-packages GitHub CI.
-  nix.settings = {
-    extra-substituters = [ "https://nikpkgs.cachix.org" ];
-    extra-trusted-public-keys = [
-      "nikpkgs.cachix.org-1:d7+McnBrT0bzs/WEcd9DkjnQ3ov8mNQAzveaCCPGcJc="
-    ];
-  };
-
-  system.stateVersion = "26.11";
 }

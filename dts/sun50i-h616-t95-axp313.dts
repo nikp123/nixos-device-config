@@ -6,6 +6,8 @@
 /dts-v1/;
 
 #include "sun50i-h616.dtsi"
+#include "sun50i-h616-cpu-opp.dtsi"
+#include "sun50i-h616-gpu-opp.dtsi"
 
 #include <dt-bindings/gpio/gpio.h>
 #include <dt-bindings/interrupt-controller/arm-gic.h>
@@ -73,6 +75,10 @@
 		#clock-cells = <0>;
 		clock-frequency = <24000000>;
 	};
+};
+
+&cpu0 {
+	cpu-supply = <&reg_dcdc2>;
 };
 
 &codec {
@@ -265,6 +271,7 @@
 				regulator-always-on;
 				regulator-min-microvolt = <810000>;
 				regulator-max-microvolt = <1100000>;
+				regulator-ramp-delay = <200>;
 				regulator-name = "vdd-cpu";
 			};
 
@@ -306,6 +313,26 @@
 	pinctrl-names = "default";
 	pinctrl-0 = <&uart0_ph_pins>;
 	status = "okay";
+};
+
+/*
+ * Bluetooth part of the BCM43342 combo chip (UART1 on PG6-PG9 with flow
+ * control). BT_REG_ON is PG19, BT_WAKE is PG17 and BT_HOST_WAKE is PG16.
+ */
+&uart1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&uart1_pins>, <&uart1_rts_cts_pins>;
+	uart-has-rtscts;
+	status = "okay";
+
+	bluetooth {
+		compatible = "brcm,bcm4334-bt";
+		clocks = <&rtc CLK_OSC32K_FANOUT>;
+		clock-names = "lpo";
+		shutdown-gpios = <&pio 6 19 GPIO_ACTIVE_HIGH>;		/* PG19 BT_REG_ON */
+		device-wakeup-gpios = <&pio 6 17 GPIO_ACTIVE_HIGH>;	/* PG17 BT_WAKE */
+		host-wakeup-gpios = <&pio 6 16 GPIO_ACTIVE_HIGH>;	/* PG16 BT_HOST_WAKE */
+	};
 };
 
 &usbotg {

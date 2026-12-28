@@ -1,0 +1,3 @@
+{ arch, ... }: {
+  nixpkgs.hostPlatform = arch;
+}

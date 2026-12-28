@@ -3,12 +3,12 @@
   lib,
   pkgs,
   modulesPath,
-  nikpkgs,
+  flakes,
   ...
 }:
 
 let
-  patchedKernel = nikpkgs.packages.${pkgs.stdenv.hostPlatform.system}.linux-tvbox-sbc-patched;
+  patchedKernel = flakes.nikpkgs.packages.${pkgs.stdenv.hostPlatform.system}.linux-tvbox-sbc-patched;
   linuxPackages = pkgs.linuxPackagesFor patchedKernel;
   kernel = linuxPackages.kernel;
   t95Modules = linuxPackages.callPackage ./modules { };
@@ -76,21 +76,35 @@ in
     "xpowers_acx00"
     "fd6551"
     "brcmfmac"
+    # Broadcom UART Bluetooth (serdev, BCM43342 on uart1).
+    "hci_uart"
+    # Provides /dev/dma_heap/system, required by Android Codec2 in Waydroid.
+    "system_heap"
+    # Allwinner H616 CPU DVFS (reads cpu-speed-grade efuse, registers OPPs).
+    "sun50i-cpufreq-nvmem"
   ];
   boot.extraModulePackages = [
     t95Modules.pwmclk
     t95Modules.fd6551
   ];
 
-  # WiFi firmware from the reference setup.
+  # WiFi/Bluetooth firmware from the reference setup. The BCM43342 BT core
+  # reports an unlisted subversion, so the kernel falls back to brcm/BCM.hcd.
   hardware.firmware = [
     (pkgs.runCommand "brcmfmac43342-sdio-firmware" { } ''
       install -Dm644 ${./firmware/brcm/brcmfmac43342-sdio.bin} \
         $out/lib/firmware/brcm/brcmfmac43342-sdio.bin
       install -Dm644 ${./firmware/brcm/brcmfmac43342-sdio.txt} \
         $out/lib/firmware/brcm/brcmfmac43342-sdio.txt
+      install -Dm644 ${./firmware/brcm/BCM43342.hcd} \
+        $out/lib/firmware/brcm/BCM43342.hcd
+      install -Dm644 ${./firmware/brcm/BCM43342.hcd} \
+        $out/lib/firmware/brcm/BCM.hcd
     '')
   ];
+
+  # This board also has bluetooth on it
+  hardware.bluetooth.enable = true;
 
   # Same kernel command line options as the working Debian boot.
   boot.kernelParams = [
@@ -98,6 +112,7 @@ in
     "console=ttyS0,115200"
     "clk_ignore_unused"    # Fix UART init failing
     "iomem=relaxed"        # Allow peek/poke
+    "cma=256M"             # This reter defaults to only 32MB of VRAM
   ];
 
   # Partition layout/labels from the reference Debian SD card:
@@ -144,8 +159,12 @@ in
   };
 
   environment.systemPackages = with pkgs; [
-    busybox
+    busybox   # For probing hardware registers
+    evtest    # For probing input devices
   ];
+
+  # Allow Vulkan to run on this board
+  environment.variables.PAN_I_WANT_A_BROKEN_VULKAN_DRIVER = "1";
 
   swapDevices = [ ];
 

@@ -9,7 +9,7 @@ Specs
  - Quad Core ARMv8 CPU
  - 4GB of (LP?)DDR3
  - AXP313 power management
- - Mali graphics - haven't tested
+ - Mali graphics - works, both OpenGL ES 3.1 and Vulkan
  - 10/100Mbps ethernet - works
  - Broadcom Wi-Fi - works via custom driver, it's also a bluetooth thing but I've havent tested it
  - 64GB of internal EMMC - purposefully disabled because it crashes the kernel
@@ -19,6 +19,7 @@ Specs
  - Front LED display - works via custom driver. See leds.nix for examples on use.
  - HDMI - works thanks to in-progress patches, they're probably landing in 7.5
  - A/V jack - haven't tested
+ - Video decode via Cedrus - H264 and H265 work (VP9 doesn't) albeit with some bugs, unable to do proper HW accelerated playback anywhere outside of mpv
 
 
 Prerequisites

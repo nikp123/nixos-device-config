@@ -13,18 +13,28 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    programsdb = {
+      url = "github:wamserma/flake-programs-sqlite";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nikpkgs.url = "github:nikp123/nur-packages";
   };
 
   outputs =
-    { self, nixpkgs, nikpkgs }:
+    { self, nixpkgs, ... }@flakes:
     let
       system = "aarch64-linux";
+
+      # left blank for now
+      overlays = [];
     in
     {
       nixosConfigurations.t95 = nixpkgs.lib.nixosSystem {
         inherit system;
-        specialArgs = { inherit nikpkgs; };
+        specialArgs = {
+	  inherit flakes overlays;
+	  arch = system;
+	};
         modules = [
           ./configuration.nix
         ];

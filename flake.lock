@@ -6,11 +6,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1798337000,
-        "narHash": "sha256-oE5L4JT/gFpyuJ1H1ShK9DQjormlvQJHV7eqRaMf5P0=",
+        "lastModified": 1798377789,
+        "narHash": "sha256-Ih3QluHyJpOy9N9My1Xkc8NeHITh8ng72uroLer0sxo=",
         "owner": "nikp123",
         "repo": "nur-packages",
-        "rev": "4ca45c0dacda77ad8c7bdefa6611addfc036362d",
+        "rev": "58f9c279069a1ff2e68e595a5622563d9ebfdeae",
         "type": "github"
       },
       "original": {
@@ -51,10 +51,31 @@
         "type": "github"
       }
     },
+    "programsdb": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798389234,
+        "narHash": "sha256-QmM4Yk7wZAyc7kTugJuNTAw6zL3gMv2LAHwKRgLWofQ=",
+        "owner": "wamserma",
+        "repo": "flake-programs-sqlite",
+        "rev": "98e1b4fb3675791c8041663881dda9359dc34e08",
+        "type": "github"
+      },
+      "original": {
+        "owner": "wamserma",
+        "repo": "flake-programs-sqlite",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "nikpkgs": "nikpkgs",
-        "nixpkgs": "nixpkgs_2"
+        "nixpkgs": "nixpkgs_2",
+        "programsdb": "programsdb"
       }
     },
     "treefmt-nix": {
